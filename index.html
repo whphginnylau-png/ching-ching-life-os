@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ching Ching Life OS｜多主線月曆狀態版</title>
+<style>
+:root{
+  --bg:#f7efe7;--panel:#fffaf4;--card:#ffffff;--ink:#2b2622;--muted:#7b6b5e;--line:#eadbcb;
+  --brand:#9b6a3d;--brand2:#d6b184;--soft:#f3e6d7;--green:#2f7d55;--greenbg:#e8f5ee;
+  --orange:#a96a21;--orangebg:#fff2df;--red:#c45353;--blue:#426b9a;--bluebg:#eaf2ff;
+  --shadow:0 16px 36px rgba(89,60,35,.10);--radius:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fbf7f1,#f1e2d3);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Noto Sans HK","PingFang TC","Microsoft JhengHei",Arial,sans-serif;}
+.app{display:flex;min-height:100vh}
+.sidebar{width:295px;background:rgba(255,250,244,.95);border-right:1px solid var(--line);padding:26px 18px;position:sticky;top:0;height:100vh;overflow:auto;backdrop-filter:blur(10px)}
+.logo{font-weight:950;font-size:22px;line-height:1.15;margin-bottom:6px}.sub{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+.nav button{width:100%;text-align:left;border:0;background:transparent;padding:12px 12px;border-radius:14px;color:var(--ink);font-weight:800;cursor:pointer;margin:3px 0;font-size:14px}.nav button:hover{background:var(--soft)}.nav button.active{background:var(--brand);color:white}
+.main{flex:1;padding:28px;max-width:1180px;margin:0 auto}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#fffaf4,#f4e0c9);border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:var(--shadow);margin-bottom:18px}.hero h2{font-size:30px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.card h3{margin:0 0 12px;font-size:19px}
+.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:13px}label{display:block;font-weight:900;margin-bottom:7px;font-size:13px;color:#4b3d33}
+select,input,textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:#fffdf9;color:var(--ink);padding:11px 12px;font-size:14px}textarea{min-height:92px;resize:vertical}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer;background:var(--brand);color:white;box-shadow:0 9px 18px rgba(155,106,61,.20);margin:4px 6px 4px 0}.btn.secondary{background:var(--soft);color:var(--ink);box-shadow:none}.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand);box-shadow:none}.btn.red{background:var(--red)}
+.pill{display:inline-flex;gap:6px;align-items:center;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:900;margin:2px 4px 2px 0;white-space:nowrap}.pill.green{background:var(--greenbg);color:var(--green)}.pill.orange{background:var(--orangebg);color:var(--orange)}.pill.blue{background:var(--bluebg);color:var(--blue)}.pill.soft{background:var(--soft);color:var(--brand)}
+.task-box{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:#fffdf9}.task-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.task-head h4{margin:0;font-size:16px}
+.checkline{display:flex;align-items:center;gap:8px;margin-top:9px;color:var(--muted);font-size:13px;font-weight:800}.checkline input{width:auto}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.done .status-dot{background:var(--green)}.progress .status-dot{background:var(--orange)}
+.empty{color:var(--muted);padding:14px;background:#fffdf9;border:1px dashed var(--line);border-radius:14px}
+.table{width:100%;border-collapse:separate;border-spacing:0 10px}.table th{font-size:12px;color:var(--muted);text-align:left;padding:0 10px}.table td{background:#fffdf9;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 10px;font-size:14px}.table td:first-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}.table td:last-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}.record-row{cursor:pointer}.record-row:hover td{background:#f8efe5}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.calendar-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(118px,1fr));gap:10px;align-items:stretch;min-width:880px}.weekday{text-align:center;color:var(--muted);font-weight:900;font-size:12px;padding:8px;min-width:0}
+.day{min-height:152px;background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;position:relative;transition:.15s;min-width:0;overflow:hidden}.day:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.day.muted{opacity:.40;background:#fbf6ef}.date-num{font-weight:950}.day .meta{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45}.day.done{border-color:#9bd4b3;background:#f3fbf6}.day.progress{border-color:#f1c27d;background:#fff8ed}
+.day-tasks{margin-top:7px;display:flex;flex-direction:column;gap:4px}.mini-task{display:flex;justify-content:space-between;align-items:center;gap:5px;border-radius:9px;padding:4px 6px;font-size:10.5px;font-weight:900;background:rgba(255,255,255,.72);border:1px solid rgba(234,219,203,.72)}.mini-task.done{color:var(--green);background:var(--greenbg);border-color:#c8e7d6}.mini-task.progress{color:var(--orange);background:var(--orangebg);border-color:#efd0a0}.mini-task.empty{color:var(--muted);background:#fffdf9;border-style:dashed}
+.home-calendar-wrap{margin-top:16px}.small{font-size:12px;color:var(--muted);line-height:1.6}
+.modal{position:fixed;inset:0;background:rgba(35,25,15,.40);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.modal.show{display:flex}.modal-box{background:var(--panel);border-radius:24px;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:820px;width:100%;max-height:88vh;overflow:auto;padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.x{border:0;background:var(--soft);border-radius:50%;width:38px;height:38px;cursor:pointer;font-weight:900}
+.direction-card{border:1px solid var(--line);border-radius:18px;background:#fffdf9;padding:16px;margin-bottom:14px}.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.task-list{padding-left:20px;margin:6px 0}.task-list li{margin:6px 0;line-height:1.45}
+.notice{background:#fff7e8;border:1px solid #f1d2a8;border-radius:16px;padding:13px;color:#6d4b24;line-height:1.6;margin-bottom:14px}.footer-note{font-size:12px;color:var(--muted);line-height:1.65}.page-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}.summary-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat{background:#fffdf9;border:1px solid var(--line);border-radius:16px;padding:13px}.stat b{font-size:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tab{border:1px solid var(--line);background:#fffdf9;border-radius:999px;padding:9px 12px;cursor:pointer;font-weight:900}.tab.active{background:var(--brand);color:white}.hidden{display:none!important}.import-area{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-height:150px;font-size:12px}
+.auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#fbf7f1,#f1e2d3)}
+.auth-card{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px}
+.auth-card h1{margin:0 0 8px;font-size:28px}.auth-card p{color:var(--muted);line-height:1.6}.cloud-status{margin-top:14px;padding:10px 12px;border-radius:14px;background:#fffdf9;border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.5}.cloud-status.ok{background:var(--greenbg);color:var(--green);border-color:#c8e7d6}.cloud-status.warn{background:var(--orangebg);color:var(--orange);border-color:#efd0a0}.cloud-status.error{background:#fff0f0;color:var(--red);border-color:#f0c0c0}.logout-btn{margin-top:10px;width:100%;border:1px solid var(--line);background:#fffdf9;color:var(--muted);border-radius:999px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer}
+
+@media(max-width:900px){.app{display:block}.sidebar{position:relative;width:auto;height:auto}.main{padding:18px}.grid,.form-row,.cols3,.summary-cards{grid-template-columns:1fr}.span-4,.span-6,.span-8,.span-12{grid-column:span 1}.calendar-grid{gap:8px;min-width:820px;grid-template-columns:repeat(7,minmax(112px,1fr))}.day{min-height:148px;padding:8px}.day .meta{font-size:11px}.table{font-size:12px;display:block;overflow-x:auto}.hero h2{font-size:24px}}
+
+/* Multi-mainline update */
+.sidebar .sub{margin-bottom:16px}
+.day{min-height:156px}
+.day.has-record{border-width:1.5px;background:#fffdf9}
+.day.has-done{border-color:#7cc79f;background:#f5fcf8}
+.day.has-progress{border-color:#e2a855;background:#fff8ed}
+.day-summary{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.mini-line{border:1px solid rgba(234,219,203,.88);background:rgba(255,255,255,.82);border-radius:11px;padding:6px;line-height:1.2}
+.mini-line-title{font-size:10.8px;font-weight:950;color:#3b3028;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count-badges{display:flex;flex-wrap:wrap;gap:4px}
+.count-badge{display:inline-flex;align-items:center;border-radius:999px;padding:3px 7px;font-size:10px;font-weight:950;line-height:1;white-space:nowrap}
+.count-badge.done{background:#dff4e8;color:#17633d;border:1px solid #a9dfc1}
+.count-badge.progress{background:#ffebc7;color:#8b4d00;border:1px solid #efc36e}
+.count-badge.soft{background:#f3e6d7;color:#7b5a3b;border:1px solid #e5d1bb}
+.block-card{border:1px solid var(--line);border-radius:18px;background:#fffdf9;padding:16px;margin:12px 0}
+.block-card-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.block-card-header h4{margin:0;font-size:17px}.block-card-header .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.task-status-pill{display:inline-flex;align-items:center;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:950;white-space:nowrap}
+.task-status-pill.done{background:#dff4e8;color:#17633d;border:1px solid #a9dfc1}
+.task-status-pill.progress{background:#ffebc7;color:#8b4d00;border:1px solid #efc36e}
+.multi-detail{display:flex;flex-direction:column;gap:12px}.detail-line{border:1px solid var(--line);border-radius:14px;background:#fffdf9;padding:12px}
+.detail-line-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:7px;font-weight:950}
+.status-stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.row-pills{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:900px){.day{min-height:152px}.mini-line{padding:5px}.count-badge{font-size:9.5px;padding:3px 6px}}
+
+</style>
+</head>
+<body>
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <h1>Ching Ching Life OS</h1>
+    <p>登入後，資料會同步到 Supabase 雲端。版面保持原本設計，只升級長期記憶。</p>
+    <div class="field"><label>Email</label><input id="loginEmail" type="email" placeholder="你建立的 Supabase user email"></div>
+    <div class="field"><label>Password</label><input id="loginPassword" type="password" placeholder="密碼"></div>
+    <button class="btn" style="width:100%;margin-top:6px" onclick="handleLogin()">登入 Life OS</button>
+    <div class="cloud-status warn" id="authMessage">等待登入</div>
+  </div>
+</div>
+<div class="app hidden" id="appShell">
+  <aside class="sidebar">
+    <div class="logo">Ching Ching<br>Life OS</div>
+    <div class="sub">每日用一條主線，完成 1 個人、1 條內容、1 個知識。</div>
+    <div class="nav" id="nav"></div>
+    <div class="footer-note">資料會同步到 Supabase 雲端，並保留本機快取與 JSON 備份。</div><div class="cloud-status warn" id="cloudStatus">尚未同步</div><button class="logout-btn" onclick="handleLogout()">登出</button>
+  </aside>
+  <main class="main">
+    <section id="dashboard" class="page active"></section>
+    <section id="morning" class="page"></section>
+    <section id="evening" class="page"></section>
+    <section id="status" class="page"></section>
+    <section id="directions" class="page"></section>
+    <section id="library" class="page"></section>
+    <section id="addtask" class="page"></section>
+    <section id="backup" class="page"></section>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="modal-box"><div class="modal-head"><h3 id="modalTitle"></h3><button class="x" onclick="closeModal()">×</button></div><div id="modalContent"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://lbalnxmpcluyfewyyduh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_0Nh96SzG_soz2uI0_udCgg_DU1Vc8PB";
+const CLOUD_TABLE = "life_os_data";
+let supabaseClient = null;
+let currentUser = null;
+let cloudReady = false;
+let cloudLoading = false;
+let saveTimer = null;
+let appData = {records:null, customTasks:null};
+
+const STORAGE_RECORDS = 'cc_life_os_records_v8_multi';
+const LEGACY_RECORD_KEYS = ['cc_life_os_records_v7_clean','cc_life_os_records_v7','cc_life_os_records','cc_life_os_records_v6'];
+const STORAGE_CUSTOM_TASKS = 'cc_life_os_custom_tasks_v7_clean';
+const directions = {"A": {"short": "AIA保險", "name": "A｜AIA 保險工作", "purpose": "處理 AIA 日常保險工作，包括客戶 follow-up、保單整理、續保 / 供款 / 服務、轉介紹、AIA 系統 / 文件 / 工作流程、產品學習與成交推進。"}, "B": {"short": "醫療危疾", "name": "B｜醫療 Claim / 危疾保障", "purpose": "建立醫療 claim、危疾保障、保障 review 方面的專業感，慢慢成為保險主線中最有價值的入口。"}, "C": {"short": "升學身份", "name": "C｜升學 + 身份規劃", "purpose": "用升學 + 身份規劃路線作為認識內地家庭的入口，整理香港 / 海外升學、身份安排、時間線、費用與誤區。"}, "D": {"short": "朋友圈", "name": "D｜朋友圈經營", "purpose": "恢復存在感，建立在深圳生活、低調但可靠、平時不多講但一講就有用的形象。"}, "E": {"short": "AI工具", "name": "E｜AI 對話機械人 / AI 工具", "purpose": "測試 AI 工具如何幫保險 agent / 小生意人舒服回覆客戶、整理 follow-up、生成朋友圈內容。"}, "F": {"short": "深圳人脈", "name": "F｜深圳人脈 / 客戶關係", "purpose": "因為現時住在深圳，透過新朋友、新圈子、內地家庭與深圳生活場景，建立未來各條主線的人脈底盤。"}, "H": {"short": "情緒能量", "name": "H｜情緒能量 / 生活整理", "purpose": "支撐整個 Life OS 的底層主線。當低能量、腦袋亂或不知道做什麼時，用最小行動維持節奏。"}};
+const baseTasks = {"A": {"rel": ["聯絡 1 個 AIA 舊客，簡單問候近況", "跟進 1 個未完成保單文件的客戶", "WhatsApp 1 個最近傾過保障的朋友", "回覆 1 個客戶關於保單 / 供款 / 保障的問題", "約 1 個舊客做保單 review", "問 1 個舊客最近工作 / 家庭狀況有冇轉變", "搵 1 個客戶確認保單聯絡資料是否正確", "跟進 1 個保單生效後未正式關心的客戶", "問 1 個客戶有冇家人需要簡單保障檢查", "搵 1 個朋友傾最近有冇醫療 / 儲蓄 / 家庭保障需要", "跟進 1 個之前話「遲啲再諗」的客戶", "問 1 個舊客有冇朋友最近想了解保險", "回覆 1 個朋友圈入面提到結婚 / 生仔 / 買樓的人", "跟進 1 個保費未交 / 供款提醒客戶", "搵 1 個客戶了解佢對現有保障滿唔滿意", "約 1 個潛在客做 15 分鐘保障了解", "問 1 個客戶有冇公司醫保，是否知道保障範圍", "跟進 1 個已出 proposal 但未決定的客戶", "搵 1 個熟客問可唔可以介紹身邊有需要的朋友", "整理 1 個今日需要回覆的保險客戶對話"], "con": ["寫一條「保險唔係買咗就唔使理」朋友圈 idea", "寫一條「定期保單 review 點解重要」內容", "生成一條 AIA 客戶服務型朋友圈草稿", "寫一條「人生階段轉變要重新睇保障」提醒", "儲一個「結婚後應該睇咩保障」題目", "寫一條「買樓後家庭保障要留意咩」內容", "寫一條「有小朋友後保障優先次序」內容 idea", "生成一條「保單整理日」朋友圈", "寫一條「唔好等出事先搵保單」提醒", "儲一個「舊保單常見問題」內容題目", "寫一條「供款 / 續保提醒」溫柔版訊息", "寫一條「朋友問我保險點樣先算夠」內容", "儲一條「年輕人第一份保障點揀」題目", "生成一條「今日處理客戶保障 review」朋友圈", "寫一條「保險最怕唔係買錯，而係唔知自己買咗咩」", "儲一個「客戶常問 FAQ」內容", "寫一條「保障唔係愈多愈好，而係要配合人生階段」", "生成 3 條 AIA 工作日常朋友圈，揀 1 條保存", "寫一條「舊客服務比新客成交更重要」自我提醒", "整理一條匿名客戶案例，變成保障提醒內容"], "pro": ["整理 5 個 AIA 舊客資料", "建立 AIA 客戶 follow-up 表", "將客戶分類：高潛力 / 服務中 / 可轉介紹 / 暫緩", "整理今日要跟進的保單文件", "檢查 1 個客戶的保單狀態", "整理 1 個客戶的現有保障 summary", "建立「保單 review 問題清單」", "整理 1 個 AIA 產品賣點", "學習 1 個 AIA 產品條款重點", "整理「醫療 / 危疾 / 儲蓄 / 人壽」基本分類", "建立 1 個 proposal 前資料收集表", "整理 1 個成交 follow-up SOP", "建立「客戶轉介紹話術」第一版", "整理 1 個保費 / 供款提醒流程", "建立「新客第一次傾保障」問題清單", "整理 1 個客戶 service checklist", "用 AI 幫你整理一段客戶對話重點", "用 AI 幫你生成 1 段保險舒服回覆", "檢查 1 個未完成 follow-up 的原因", "整理本週 AIA 工作重點：客戶 / 文件 / 成交 / 學習"]}, "B": {"rel": ["問 1 個舊客最近有冇做身體檢查", "問 1 個朋友屋企人有冇醫療保障需要整理", "回覆 1 個曾經講過住院 / 手術的人", "約 1 個舊客做簡單保障 review", "搵 1 個最近轉工的朋友，問佢公司醫保有冇轉變", "問 1 個朋友有冇唔清楚 claim 文件的經驗", "搵 1 個 agent friend 交流最近 claim case", "問 1 個客戶有冇家人需要睇私家醫生", "回覆 1 個朋友圈入面提到身體檢查的人", "搵 1 個客戶確認佢是否清楚自己醫保內容", "問 1 個朋友有冇買過危疾保障", "跟進 1 個曾經問過高端醫療的客戶", "問 1 個舊客有冇轉換公司醫療福利", "搵 1 個最近結婚 / 生小朋友的朋友傾家庭保障", "問 1 個客戶是否知道危疾同醫療的分別", "整理 1 個可能需要危疾 review 的舊客名單", "問 1 個朋友有冇遇過 claim 被要求補文件", "搵 1 個舊客問候近況，順便記低保障狀態", "問 1 個 agent friend 有冇客人唔明 claim 流程", "找 1 個熟人測試「保障 review」開場白自然唔自然"], "con": ["寫一條「有醫保都要識 claim 文件」朋友圈 idea", "寫一條「出院紙有咩重要」小提醒", "儲一個「危疾 claim 常見誤解」題目", "生成一條「醫療保障 review」朋友圈草稿", "寫一條「公司醫保未必夠」內容 idea", "儲一個「私家醫院費用要留意咩」題目", "寫一條「醫保同危疾唔係同一樣嘢」提醒", "整理一條「claim 前要問醫生咩」內容", "寫一個「入院前後門診點樣 claim」題目", "儲一條「病理報告點解重要」內容 idea", "寫一條「危疾保障額點樣先叫夠」朋友圈", "整理一個「早期危疾係咩」小紅書題目", "寫一條「舊保單要唔要 review」提醒", "儲一條「醫療 claim 被拖慢的原因」內容", "寫一條「家人入院時最易漏咩文件」提醒", "整理一個「claim checklist」內容標題", "寫一條「住院收據要點樣保存」提醒", "儲一個「危疾定義更新值得留意咩」題目", "寫一條「唔好等病咗先睇保障」朋友圈", "整理一條匿名 claim case 內容草稿"], "pro": ["學習出院總結通常包含咩資料", "整理醫生報告常見內容", "學習病理報告在癌症 claim 入面的作用", "整理住院收據 claim 時要留意咩", "學習醫療 claim 基本流程", "整理危疾保障同醫療保障分別", "學習早期危疾常見類別", "整理癌症 / 原位癌 / 早期癌症概念", "學習通波仔同心臟病保障常見差異", "整理中風 claim 可能需要咩證明", "學習等候期 / 生存期概念", "整理不保事項常見例子", "學習高端醫療同普通醫療主要分別", "整理公司醫保不足的常見位", "建立「醫療保障 review」問題清單", "整理「危疾 review」問題清單", "學習 9 月 1 日危疾定義更新重點", "整理 claim 文件 checklist 第一版", "用 AI 整理一個疾病學習卡", "建立「客戶保障缺口」判斷框架"]}, "C": {"rel": ["問 1 個內地家長朋友最擔心子女升學咩", "問 1 個朋友身邊有冇人想了解香港升學", "回覆 1 個朋友圈入面提到小朋友教育的人", "問 1 個內地學生對香港讀大學有咩疑問", "約 1 個有小朋友的朋友輕鬆傾教育方向", "問 1 個家長是否了解身份同升學的關係", "找 1 個朋友測試「升學 + 身份」話題會唔會吸引", "問 1 個朋友，如果有升學內容，佢想睇費用定路線", "回覆 1 個講移民 / 身份 / 教育的朋友圈", "問 1 個內地朋友：你覺得香港升學最大障礙係咩", "搵 1 個家長朋友問小朋友而家讀咩年級", "記低 1 個家長對香港升學的真實問題", "問 1 個朋友有冇聽過 DSE / IB / A-Level", "搵 1 個朋友了解內地家長點睇海外升學", "問 1 個深圳朋友，身邊家長會唔會考慮香港路線", "回覆 1 個關於補習 / 學校 / 升學的朋友圈", "問 1 個家長是否覺得身份規劃好複雜", "找 1 個朋友測試「家長避坑」標題吸唔吸引", "記低 1 個潛在家長客戶背景", "問 1 個朋友：如果要了解香港升學，你會先問邊個問題"], "con": ["寫一條「升學同身份唔應該分開諗」內容 idea", "寫一條「內地家長最容易誤會香港升學」題目", "儲一個「香港讀大學有咩路線」小紅書標題", "寫一條「身份唔等於升學一定成功」提醒", "整理一個「升學時間線」內容方向", "寫一條「家長唔好最後一年先準備」朋友圈", "儲一個「香港 vs 海外升學」比較題目", "寫一條「升學規劃唔只係申請學校」內容", "整理一條「費用、時間、風險」內容 idea", "寫一條「內地學生想去香港讀書，第一步睇咩」", "儲一條「家長常見 5 個誤區」題目", "寫一條「有身份都要睇孩子適唔適合」內容", "生成 3 個升學身份小紅書標題", "寫一條「香港升學路線唔係得一條」提醒", "儲一個「高中先準備會唔會太遲」題目", "寫一條「家長要先計時間線，再計學校」內容", "整理一個「升學 + 身份 FAQ」idea", "寫一條「點解家長要提前 2–3 年睇路線」", "儲一個「香港身份對升學有咩影響」題目", "寫一條「內地家庭升學路線整理」首頁介紹草稿"], "pro": ["整理內地學生去香港讀大學基本路線", "學習香港本科申請常見入口", "整理身份安排同升學關係第一版", "學習 DSE / A-Level / IB 基本分別", "整理香港升學時間線", "整理海外升學常見國家比較框架", "學習香港身份對子女教育可能影響", "整理升學費用包含咩項目", "建立「家長常見問題」清單", "整理「升學 + 身份」內容地圖", "學習內地家長最關心的升學痛點", "整理一個「孩子適配度評估」框架", "建立升學內容資料庫欄位", "用 AI 生成 20 個升學身份題目", "整理「香港 / 英國 / 澳洲 / 加拿大」比較方向", "學習受養人身份基本概念", "整理升學規劃會面問題清單", "建立「家長背景收集表」第一版", "整理一個小紅書升學筆記模板", "學習一個真實升學案例並寫低重點"]}, "D": {"rel": ["睇 10 個朋友圈，揀 1 個自然回覆", "回覆 1 個深圳朋友的生活動態", "私訊 1 個好耐冇聯絡但舒服的朋友", "對 1 個朋友的工作分享留言支持", "問 1 個朋友最近深圳有冇好餐廳", "回覆 1 個客戶朋友圈，唔講工作", "搵 1 個新朋友傾近況", "問 1 個朋友最近忙咩", "將 1 個朋友圈互動記入 People list", "搵 1 個人講「最近我喺深圳多咗時間」", "問 1 個朋友有冇推薦深圳活動", "回覆 1 個內地朋友的家庭 / 生活內容", "對 1 個朋友的小朋友 / 家庭內容留言", "問 1 個人最近有冇去香港", "搵 1 個以前合作過的人重新打招呼", "回覆 1 個朋友圈入面提到健康 / 醫療的人", "回覆 1 個朋友圈入面提到教育 / 子女的人", "記低 1 個適合之後約見的朋友", "私訊 1 個朋友：「見你最近好似幾忙，近況點？」", "每日只做 1 個自然互動，唔 sell"], "con": ["寫一條深圳生活感朋友圈草稿", "發一張生活相，加一句簡單 caption", "寫一條「今日小觀察」朋友圈", "儲一條「深圳節奏好快」內容 idea", "寫一條「最近慢慢適應深圳生活」短文", "生成 3 條低調朋友圈文案，揀 1 條", "寫一條「今日見人後的感受」", "儲一個「香港資訊小提醒」朋友圈題目", "寫一條「不 sell，只分享」的生活內容", "轉發一篇有用資訊，加一句自己觀察", "寫一條「低調但可靠」風格朋友圈", "儲一條「生活 + 專業小提醒」內容", "寫一條「今日感恩」朋友圈草稿", "寫一條「最近學緊的一件事」", "儲一個「深圳生活 + 香港資源」角度", "寫一條「朋友問我一個問題」類內容", "整理一條「近期常見問題」朋友圈", "寫一條「簡短 2 句」朋友圈", "將今日一段聊天變成匿名內容 idea", "建立本週 2 條朋友圈候選內容"], "pro": ["整理你朋友圈適合的 5 種語氣", "建立朋友圈素材分類：生活 / 專業 / 互動", "分析 1 條你覺得自然的朋友圈", "整理「唔 hard sell」句式庫", "建立「深圳生活觀察」素材庫", "建立「香港資訊提醒」素材庫", "用 AI 改寫 1 條太正式的文案", "整理朋友圈發布頻率", "建立每週 2 條朋友圈計劃", "學習內地朋友圈常見語氣", "整理你不想出現的朋友圈風格", "建立「生活感開場」句式", "建立「專業小提醒」句式", "建立「互動提問」句式", "整理你的朋友圈人設關鍵字", "回顧過去一條朋友圈有冇人回應", "建立朋友圈反應記錄表", "設計「朋友圈 → 私聊」自然路徑", "整理 10 個低調 caption 模板", "建立「今晚可發」內容清單"]}, "E": {"rel": ["問 1 個 agent friend 平時最常回覆咩問題", "問 1 個朋友有冇試過用 AI 寫文案", "搵 1 個 agent friend 測試 AI 回覆客戶", "問 1 個小生意朋友有冇客服痛點", "回覆 1 個對 AI 有興趣的朋友圈", "問 1 個朋友會唔會想 AI 幫佢整理 follow-up", "搵 1 個 agent friend 問佢會唔會漏覆客", "問 1 個朋友對 AI chatbot 有冇抗拒", "搵 1 個潛在客戶示範 AI 朋友圈文案", "問 1 個朋友：如果 AI 幫你慳時間，你想慳邊部分", "回覆 1 個講 AI 工具的人", "搵 1 個 agent friend 收集 3 條常見客戶問題", "問 1 個小老闆有冇重複查詢", "找 1 個朋友測試「舒服回覆」效果", "跟進 1 個曾經問過 AI 工具的人", "問 1 個 agent friend 願唔願意試用一星期", "搵 1 個朋友比較人工回覆同 AI 回覆感覺", "建立 1 個 AI 工具潛在客名單", "問 1 個人會唔會擔心 AI 回覆太機械", "收集 1 個真實對話作為 AI 測試素材"], "con": ["寫一條「AI 幫 agent 回客」朋友圈", "生成一個 AI 回覆客戶示例", "寫一條「AI 唔係取代你」內容", "儲一個「保險 agent 常見痛點」題目", "寫一條「AI 幫你唔漏 follow-up」內容", "整理一個「AI 回覆前後對比」idea", "寫一條「點樣用 AI 回覆朋友圈留言」", "生成 3 條 AI 工具朋友圈文案", "寫一條「AI 可以幫你慳 30 分鐘」內容", "儲一個「AI 客服常見誤解」題目", "寫一條「AI 幫你整理客戶資料」內容", "整理一個 AI chatbot 使用場景", "寫一條「保險 agent 新人如何用 AI」", "儲一條「AI 私域經營」題目", "寫一條「AI 幫你舒服啲回覆客戶」", "生成一個 AI 工具介紹短文", "整理一條「AI 回覆唔等於硬 sell」內容", "寫一條「用 AI 做每日朋友圈選題」", "儲一個「agent follow-up SOP」題目", "寫一條「我最近用 AI 整理工作」生活感內容"], "pro": ["整理 agent 常見客戶問題 10 條", "建立 AI 回覆 prompt 第一版", "測試一段保險客戶回覆", "建立 AI 朋友圈生成 prompt", "設計 agent onboarding 問卷", "整理 AI chatbot 功能清單", "建立 AI 工具賣點表", "學習一個 AI 工具功能", "整理 AI 工具價格 / 收費模式", "建立「AI 回覆語氣規則」", "用 AI 模擬一段客戶對話", "整理「AI 工具適合邊類人」", "建立 AI demo 流程", "整理 AI 工具 FAQ", "設計 AI 試用流程", "建立「客戶問題 → AI 回覆」資料庫", "整理 AI 工具成交話術", "測試 AI 對朋友圈留言的回覆", "建立 AI 對話機械人案例庫", "設計一頁 AI 工具介紹頁"]}, "F": {"rel": ["約 1 個深圳朋友飲咖啡", "問 1 個朋友最近有冇深圳活動", "加 1 個新微信", "回覆 1 個深圳朋友朋友圈", "問 1 個朋友可唔可以介紹新圈子", "搵 1 個之前見過但未深聊的人", "主動同 1 個新朋友打招呼", "約 1 個人食飯，唔以工作為目的", "問 1 個朋友最近有咩新機會", "回覆 1 個內地朋友的工作動態", "跟進 1 個聚會認識的人", "問 1 個朋友深圳邊區值得去", "找 1 個朋友了解內地人對香港資源的興趣", "記低 1 個新朋友背景", "問 1 個朋友有冇興趣一齊去活動", "私訊 1 個新加微信的人：「好開心認識你」", "建立 1 個深圳人脈 follow-up", "問 1 個熟人有冇社群可加入", "跟進 1 個有可能介紹人俾你的朋友", "每日保持 1 個深圳圈子互動"], "con": ["寫一條深圳生活觀察", "發一張深圳日常相", "寫一條「最近認識新朋友」朋友圈", "儲一個深圳活動內容 idea", "寫一條「在深圳生活的小感受」", "寫一條「深圳節奏快但機會多」內容", "儲一個「深圳 + 香港資源」題目", "寫一條「今日見人後學到的事」", "發一條低調生活動態", "寫一條「新城市生活慢慢適應」", "儲一條「深圳人脈觀察」內容", "寫一條「今日去咗一個新地方」", "整理一條「認識人唔一定要 sell」內容", "寫一條「慢慢建立新圈子」朋友圈", "儲一條「深圳生活 + 工作」idea", "寫一條「內地朋友常問香港咩」內容", "記錄一個深圳生活場景", "寫一條「今日小交流」朋友圈", "生成 3 條深圳生活朋友圈", "建立本週深圳生活內容清單"], "pro": ["建立深圳人脈名單", "分類人脈：朋友 / 客戶 / 家長 / agent / 其他", "建立新朋友 follow-up 表", "整理 10 個可約飯對象", "建立深圳活動清單", "整理你可以提供的香港資源", "設計一個自然自我介紹", "整理新朋友常問問題", "建立「人脈來源」記錄", "整理內地人對香港常見興趣", "建立可轉介紹名單", "設計聚會後 follow-up 訊息模板", "整理你想認識的人類型", "建立「深圳圈子觀察」筆記", "整理你的深圳生活定位", "建立每週見人目標", "回顧本週新增幾個人脈", "整理人脈同七個主線的連結", "設計「初次見面後 3 日內跟進」SOP", "建立深圳人脈 Weekly Review"]}, "H": {"rel": ["回覆 1 個你覺得舒服的人", "同 1 個信任朋友講近況", "暫時不回覆令你壓力大的訊息", "傳 1 句簡單問候俾朋友", "約 1 個人散步", "約 1 個人食飯，但唔談工作", "回覆 1 個低壓力朋友圈", "將 1 個令你焦慮的關係寫低", "搵 1 個朋友講今日狀態", "暫停 1 個消耗你的互動", "問 1 個朋友：「最近點呀？」", "搵 1 個人分享一件小事", "回覆 1 個未回但唔難處理的訊息", "刪走 1 個不需要處理的壓力來源", "將 1 個未完成對話標記日後處理", "找 1 個人做輕鬆聊天", "主動同 1 個支持你的人互動", "跟 1 個人講「我最近想重新整理生活」", "選擇 1 個今日不需要面對的人 / 事", "完成 1 個最小人際互動就收工"], "con": ["寫低今日感恩 🫶🏻", "寫低今日亮點 ✨", "寫低今日學習 📚", "寫一條只俾自己睇的日記", "記低今日最卡住的一件事", "寫一條「今日完成一件小事」", "寫低今日能量：高 / 中 / 低", "整理一個腦入面混亂念頭", "寫一條「明日一件小事」", "儲一條「重新整理生活節奏」朋友圈草稿", "記低今日最舒服的時刻", "寫低今日最消耗的事情", "寫一條低能量自我提醒", "整理今日做咗咩", "寫低今日冇做但不責備自己的事", "用 AI 幫你整理今日情緒", "寫一條「我而家最需要咩」", "記低一個小進步", "寫一條睡前 reflection", "寫低明日起身第一步"], "pro": ["建立每日起身 SOP", "建立睡前反思 SOP", "整理低能量任務清單", "清理 Notion 一個頁面", "整理桌面 10 分鐘", "設定明日 3 件小事", "建立「唔知做咩時」任務表", "整理本週最消耗的方向", "整理本週最有能量的方向", "建立一個生活節奏時間表", "設定手機提醒打開 Life OS", "整理一個拖延原因", "建立「完成 1 件就算成功」規則", "整理今日待辦，刪走不重要項", "建立 Weekly Review 問題", "用 AI 幫你生成明日任務", "整理睡前不做清單", "建立早上 5 分鐘啟動流程", "設定每週固定回顧時間", "建立「高 / 中 / 低能量」對應任務規則"]}};
+function pad2(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function today(){return ymd(new Date())}
+function escapeHtml(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+function uid(){return 'b'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function newBlock(focus='A'){return {id:uid(),focus,relTask:'',conTask:'',proTask:'',relDone:false,conDone:false,proDone:false}}
+function blockHasTask(b){return !!(b&&(b.relTask||b.conTask||b.proTask))}
+function blockTaskCount(b){return ['rel','con','pro'].filter(t=>b&&b[t+'Task']).length}
+function blockDoneCount(b){return ['rel','con','pro'].filter(t=>b&&b[t+'Task']&&b[t+'Done']).length}
+function blockProgressCount(b){return ['rel','con','pro'].filter(t=>b&&b[t+'Task']&&!b[t+'Done']).length}
+function blockOverall(b){const total=blockTaskCount(b); if(!total)return 'none'; return blockDoneCount(b)===total?'done':'progress'}
+function normalizeBlock(b){return {id:b?.id||uid(),focus:b?.focus||'A',relTask:b?.relTask||'',conTask:b?.conTask||'',proTask:b?.proTask||'',relDone:!!b?.relDone,conDone:!!b?.conDone,proDone:!!b?.proDone}}
+function normalizeRecord(rec,dateKey){
+  if(!rec)return null;
+  let blocks=[];
+  if(Array.isArray(rec.blocks)) blocks=rec.blocks.map(normalizeBlock);
+  else blocks=[normalizeBlock({focus:rec.focus||'A',relTask:rec.relTask||'',conTask:rec.conTask||'',proTask:rec.proTask||'',relDone:!!rec.relDone,conDone:!!rec.conDone,proDone:!!rec.proDone})];
+  return {date:rec.date||dateKey||today(),energy:rec.energy||'中',blocks,gratitude:rec.gratitude||'',highlight:rec.highlight||'',lesson:rec.lesson||'',updatedAt:rec.updatedAt||''};
+}
+function hasMeaningfulRecord(rec){return !!(rec && Array.isArray(rec.blocks) && rec.blocks.some(blockHasTask))}
+function getLocalRecords(){
+  let raw=localStorage.getItem(STORAGE_RECORDS);
+  if(!raw){
+    for(const k of LEGACY_RECORD_KEYS){ if(localStorage.getItem(k)){raw=localStorage.getItem(k); break;} }
+  }
+  try{
+    const obj=JSON.parse(raw||'{}');
+    const out={};
+    Object.keys(obj||{}).forEach(key=>{const rec=normalizeRecord(obj[key],key); if(rec)out[rec.date]=rec;});
+    return out;
+  }catch(e){return {}}
+}
+function getLocalCustomTasks(){try{return JSON.parse(localStorage.getItem(STORAGE_CUSTOM_TASKS)||'{}')}catch(e){return {}}}
+function writeLocalCache(){
+  localStorage.setItem(STORAGE_RECORDS,JSON.stringify(appData.records||{}));
+  localStorage.setItem(STORAGE_CUSTOM_TASKS,JSON.stringify(appData.customTasks||{}));
+}
+function getRecords(){
+  if(appData.records===null) appData.records=getLocalRecords();
+  return appData.records||{};
+}
+function setRecords(r){
+  appData.records=r||{};
+  localStorage.setItem(STORAGE_RECORDS,JSON.stringify(appData.records));
+  scheduleCloudSave();
+}
+function getCustomTasks(){
+  if(appData.customTasks===null) appData.customTasks=getLocalCustomTasks();
+  return appData.customTasks||{};
+}
+function setCustomTasks(t){
+  appData.customTasks=t||{};
+  localStorage.setItem(STORAGE_CUSTOM_TASKS,JSON.stringify(appData.customTasks));
+  scheduleCloudSave();
+}
+function appPayload(){return {records:getRecords(),customTasks:getCustomTasks(),version:9,cloudVersion:'supabase-v1',updatedAt:new Date().toISOString()}}
+function updateCloudStatus(text,type='warn'){const el=document.getElementById('cloudStatus'); if(el){el.textContent=text; el.className='cloud-status '+type;} const auth=document.getElementById('authMessage'); if(auth&&!document.getElementById('authScreen')?.classList.contains('hidden')){auth.textContent=text; auth.className='cloud-status '+type;}}
+function scheduleCloudSave(){
+  if(!cloudReady||cloudLoading||!currentUser)return;
+  updateCloudStatus('同步中...','warn');
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveCloudNow,700);
+}
+async function saveCloudNow(){
+  if(!cloudReady||!currentUser||!supabaseClient)return;
+  try{
+    updateCloudStatus('同步中...','warn');
+    const {error}=await supabaseClient.from(CLOUD_TABLE).upsert({user_id:currentUser.id,data:appPayload(),updated_at:new Date().toISOString()});
+    if(error)throw error;
+    updateCloudStatus('已同步到雲端','ok');
+  }catch(e){console.error(e); updateCloudStatus('同步失敗：'+(e.message||'請檢查 Supabase 設定'),'error');}
+}
+async function loadCloudData(){
+  cloudLoading=true;
+  try{
+    updateCloudStatus('正在載入雲端資料...','warn');
+    appData.records=getLocalRecords();
+    appData.customTasks=getLocalCustomTasks();
+    const {data,error}=await supabaseClient.from(CLOUD_TABLE).select('data,updated_at').eq('user_id',currentUser.id).maybeSingle();
+    if(error)throw error;
+    if(data&&data.data){
+      const cloud=data.data||{};
+      appData.records={};
+      Object.keys(cloud.records||{}).forEach(key=>{const rec=normalizeRecord(cloud.records[key],key); if(rec)appData.records[rec.date]=rec;});
+      appData.customTasks=cloud.customTasks||{};
+      writeLocalCache();
+      updateCloudStatus('已載入雲端資料','ok');
+    }else{
+      writeLocalCache();
+      updateCloudStatus('雲端未有資料，正在建立第一份記錄...','warn');
+      await saveCloudNow();
+    }
+  }catch(e){console.error(e); updateCloudStatus('載入失敗：'+(e.message||'請檢查 Supabase 設定'),'error');}
+  cloudLoading=false;
+}
+async function initCloudApp(){
+  appData.records=getLocalRecords();
+  appData.customTasks=getLocalCustomTasks();
+  try{
+    if(!window.supabase) throw new Error('Supabase library 未能載入');
+    supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    if(session?.user){currentUser=session.user; await enterApp();}
+    else{document.getElementById('authScreen').classList.remove('hidden'); document.getElementById('appShell').classList.add('hidden'); updateCloudStatus('請登入開始同步','warn');}
+  }catch(e){console.error(e); updateCloudStatus('初始化失敗：'+(e.message||'未知錯誤'),'error');}
+}
+async function enterApp(){
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  cloudReady=true;
+  await loadCloudData();
+  nav('dashboard');
+}
+async function handleLogin(){
+  const email=document.getElementById('loginEmail')?.value.trim();
+  const password=document.getElementById('loginPassword')?.value;
+  if(!email||!password){updateCloudStatus('請輸入 email 同 password','error');return}
+  try{
+    updateCloudStatus('登入中...','warn');
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    currentUser=data.user;
+    await enterApp();
+  }catch(e){console.error(e); updateCloudStatus('登入失敗：'+(e.message||'請檢查 email / password'),'error');}
+}
+async function handleLogout(){
+  if(!confirm('確定登出？未同步的改動會先嘗試儲存。'))return;
+  await saveCloudNow();
+  if(supabaseClient) await supabaseClient.auth.signOut();
+  currentUser=null; cloudReady=false;
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  updateCloudStatus('已登出','warn');
+}
+function getTasks(){const custom=getCustomTasks(); const merged=JSON.parse(JSON.stringify(baseTasks)); Object.keys(custom).forEach(f=>{Object.keys(custom[f]||{}).forEach(type=>{if(merged[f]&&merged[f][type])merged[f][type]=merged[f][type].concat(custom[f][type]||[]);})}); return merged;}
+function optionHTML(arr, selected){return '<option value="">請選擇 / 可按隨機</option>'+arr.map(x=>`<option value="${escapeHtml(x)}" ${x===selected?'selected':''}>${escapeHtml(x)}</option>`).join('')}
+function taskLabel(type){return type==='rel'?'關係任務':type==='con'?'內容任務':'專業任務'}
+function taskShort(type){return type==='rel'?'關係':type==='con'?'內容':'專業'}
+function taskStatus(b,type){if(!b||!b[type+'Task'])return 'empty'; return b[type+'Done']?'done':'progress'}
+function statusText(st){return st==='done'?'完成':st==='progress'?'進行中':'未選'}
+function recordTaskCounts(rec){let total=0,done=0,progress=0; (rec?.blocks||[]).forEach(b=>{total+=blockTaskCount(b); done+=blockDoneCount(b); progress+=blockProgressCount(b);}); return {total,done,progress}}
+function recordOverall(rec){const c=recordTaskCounts(rec); if(!c.total)return 'none'; return c.progress===0?'done':'progress'}
+function recordFocuses(rec){const set=[]; (rec?.blocks||[]).forEach(b=>{if(blockHasTask(b)&&!set.includes(b.focus))set.push(b.focus)}); return set}
+function nav(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id)); renderPage(id); window.scrollTo(0,0)}
+const pages=[['dashboard','🗓 首頁月曆'],['morning','🌤 早上規劃'],['evening','🌙 晚上完成'],['status','✅ 任務狀態'],['directions','🧭 主線進度'],['library','📚 任務例子庫'],['addtask','＋ 新增任務例子'],['backup','💾 資料備份']];
+document.getElementById('nav').innerHTML=pages.map(p=>`<button data-page="${p[0]}" onclick="nav('${p[0]}')">${p[1]}</button>`).join('');
+let homeCalMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let morningBlocks = [];
+function renderPage(id){if(id==='dashboard')renderDashboard(); if(id==='morning')renderMorning(); if(id==='evening')renderEvening(); if(id==='status')renderStatus(); if(id==='directions')renderDirections(); if(id==='library')renderLibrary(); if(id==='addtask')renderAddTask(); if(id==='backup')renderBackup();}
+function renderDashboard(){const records=getRecords(); const vals=Object.values(records).filter(hasMeaningfulRecord); const done=vals.filter(r=>recordOverall(r)==='done').length; const progress=vals.filter(r=>recordOverall(r)==='progress').length; document.getElementById('dashboard').innerHTML=`
+<div class="hero"><h2>🗓 今日工作台</h2><div class="sub">首頁直接睇整個月曆；冇記錄嘅日子保持空白。有做嘢嘅日子會用顏色顯示完成 / 進行中，而且一日可以有多條主線。</div><button class="btn" onclick="nav('morning')">開始今日規劃</button><button class="btn secondary" onclick="nav('evening')">晚上完成 / 反思</button></div>
+<div class="summary-cards"><div class="stat"><div class="small">有記錄日子</div><b>${vals.length}</b></div><div class="stat"><div class="small">全部完成</div><b>${done}</b></div><div class="stat"><div class="small">進行中</div><b>${progress}</b></div><div class="stat"><div class="small">今日日期</div><b style="font-size:18px">${today()}</b></div></div>
+<div class="card home-calendar-wrap"><div class="calendar-head"><div><h3 id="homeCalTitle">🗓 月曆任務總覽</h3><div class="small">完整顯示整個月份；空白日子只見日期。有記錄嘅日子：<span class="count-badge done">完成</span> <span class="count-badge progress">進行中</span></div></div><div><button class="btn secondary" onclick="shiftHomeMonth(-1)">‹ 上月</button><button class="btn secondary" onclick="homeCalMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);drawHomeCalendar()">今月</button><button class="btn secondary" onclick="shiftHomeMonth(1)">下月 ›</button></div></div><div class="calendar-scroll"><div class="calendar-grid" id="homeCalGrid"></div></div></div>`; drawHomeCalendar();}
+function shiftHomeMonth(n){homeCalMonth=new Date(homeCalMonth.getFullYear(),homeCalMonth.getMonth()+n,1); drawHomeCalendar();}
+function drawHomeCalendar(){drawCalendarInto('homeCalGrid','homeCalTitle',homeCalMonth)}
+function blockCalendarLine(b){const done=blockDoneCount(b), progress=blockProgressCount(b); let badges=''; if(done)badges+=`<span class="count-badge done">完成 ${done}</span>`; if(progress)badges+=`<span class="count-badge progress">進行中 ${progress}</span>`; return `<div class="mini-line"><div class="mini-line-title">${escapeHtml(directions[b.focus]?.short||b.focus)}</div><div class="count-badges">${badges}</div></div>`}
+function calendarDayInner(key,d,rec){let html=`<div class="date-num">${d.getDate()}</div>`; if(!hasMeaningfulRecord(rec))return html; const blocks=(rec.blocks||[]).filter(blockHasTask); html+=`<div class="meta">能量：${escapeHtml(rec.energy||'未選')}</div><div class="day-summary">`; blocks.slice(0,3).forEach(b=>html+=blockCalendarLine(b)); if(blocks.length>3)html+=`<span class="count-badge soft">+${blocks.length-3} 條主線</span>`; html+='</div>'; return html;}
+function drawCalendarInto(gridId,titleId,monthDate){const records=getRecords(); const y=monthDate.getFullYear(), m=monthDate.getMonth(); const title=document.getElementById(titleId); if(title)title.textContent=`🗓 ${y} 年 ${m+1} 月`; const first=new Date(y,m,1); const startDay=first.getDay(); const start=new Date(y,m,1-startDay); const weekdays=['日','一','二','三','四','五','六']; let html=weekdays.map(w=>`<div class="weekday">${w}</div>`).join(''); for(let i=0;i<42;i++){const d=new Date(start.getFullYear(), start.getMonth(), start.getDate()+i); const key=ymd(d); const rec=records[key]; const overall=recordOverall(rec); const meaningful=hasMeaningfulRecord(rec); const cls=(d.getMonth()!==m?'muted ':'')+(meaningful?'has-record ':'')+(overall==='done'?'has-done':overall==='progress'?'has-progress':''); html+=`<div class="day ${cls}" onclick="openDate('${key}')">${calendarDayInner(key,d,rec)}</div>`;} document.getElementById(gridId).innerHTML=html;}
+function renderMorning(){const records=getRecords(); const rec=records[today()]||{date:today(),energy:'中',blocks:[newBlock('A')]}; document.getElementById('morning').innerHTML=`
+<div class="page-title"><div><h2>🌤 早上規劃</h2><div class="sub">一日可以有多條主線。每條主線揀 1 個人、1 條內容、1 個知識。</div></div></div>
+<div class="card"><div class="form-row"><div class="field"><label>日期</label><input type="date" id="dateInput" value="${rec.date||today()}" onchange="loadDateToMorning()"></div><div class="field"><label>今日能量</label><select id="energySelect"><option>高</option><option>中</option><option>低</option></select></div></div><div class="notice">可以先揀一條主線；如果今日做多過一個範疇，就按「＋ 加多一條主線」。</div><div id="morningGroups"></div><button class="btn secondary" onclick="addMorningGroup()">＋ 加多一條主線</button><button class="btn secondary" onclick="randomAllGroups()">🎲 全部主線隨機抽任務</button><button class="btn" onclick="saveMorning()">保存早上規劃</button></div>`; document.getElementById('energySelect').value=rec.energy||'中'; morningBlocks=(rec.blocks&&rec.blocks.length?rec.blocks:[newBlock('A')]).map(normalizeBlock); drawMorningGroups();}
+function drawMorningGroups(){if(!morningBlocks.length)morningBlocks=[newBlock('A')]; const tasks=getTasks(); document.getElementById('morningGroups').innerHTML=morningBlocks.map((b,i)=>`<div class="block-card"><div class="block-card-header"><h4>主線 ${i+1}</h4><div class="actions"><button class="btn secondary" onclick="randomGroupTasks(${i})">🎲 此主線隨機</button>${morningBlocks.length>1?`<button class="btn red" onclick="removeMorningGroup(${i})">刪除主線</button>`:''}</div></div><div class="field"><label>選擇主線</label><select id="focus_${i}" onchange="changeGroupFocus(${i},this.value)">${Object.entries(directions).map(([k,d])=>`<option value="${k}" ${k===b.focus?'selected':''}>${d.name}</option>`).join('')}</select></div><div class="notice">${escapeHtml(directions[b.focus]?.purpose||'')}</div>${['rel','con','pro'].map(type=>`<div class="task-box"><div class="task-head"><h4>${taskLabel(type)}</h4><button class="btn secondary" onclick="randomTaskInGroup(${i},'${type}')">🎲 隨機</button></div><select id="${type}Task_${i}" onchange="morningBlocks[${i}]['${type}Task']=this.value">${optionHTML(tasks[b.focus][type], b[type+'Task'])}</select></div>`).join('')}</div>`).join('');}
+function addMorningGroup(){morningBlocks.push(newBlock('A')); drawMorningGroups();}
+function removeMorningGroup(i){if(!confirm('刪除呢條主線？'))return; morningBlocks.splice(i,1); if(!morningBlocks.length)morningBlocks=[newBlock('A')]; drawMorningGroups();}
+function changeGroupFocus(i,val){morningBlocks[i].focus=val; morningBlocks[i].relTask=''; morningBlocks[i].conTask=''; morningBlocks[i].proTask=''; morningBlocks[i].relDone=false; morningBlocks[i].conDone=false; morningBlocks[i].proDone=false; drawMorningGroups();}
+function loadDateToMorning(){const date=document.getElementById('dateInput').value||today(); const rec=getRecords()[date]||{date,energy:'中',blocks:[newBlock('A')]}; document.getElementById('energySelect').value=rec.energy||'中'; morningBlocks=(rec.blocks&&rec.blocks.length?rec.blocks:[newBlock('A')]).map(normalizeBlock); drawMorningGroups();}
+function randomFrom(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function randomTaskInGroup(i,type){const tasks=getTasks(); const focus=morningBlocks[i].focus||'A'; const pick=randomFrom(tasks[focus][type]); morningBlocks[i][type+'Task']=pick; drawMorningGroups();}
+function randomGroupTasks(i){['rel','con','pro'].forEach(type=>randomTaskInGroup(i,type));}
+function randomAllGroups(){for(let i=0;i<morningBlocks.length;i++){const tasks=getTasks(); const f=morningBlocks[i].focus||'A'; ['rel','con','pro'].forEach(type=>{morningBlocks[i][type+'Task']=randomFrom(tasks[f][type])});} drawMorningGroups();}
+function collectMorningBlocks(){return morningBlocks.map((b,i)=>{['rel','con','pro'].forEach(type=>{const el=document.getElementById(type+'Task_'+i); if(el)b[type+'Task']=el.value;}); const f=document.getElementById('focus_'+i); if(f)b.focus=f.value; return normalizeBlock(b);}).filter(blockHasTask)}
+function saveMorning(){const date=document.getElementById('dateInput').value||today(); const records=getRecords(); const old=records[date]||{date}; const blocks=collectMorningBlocks(); records[date]={...old,date,energy:document.getElementById('energySelect').value,blocks,updatedAt:new Date().toISOString()}; setRecords(records); renderAll(); alert('已保存 '+date);}
+function renderEvening(){const rec=getRecords()[today()]||{date:today(),energy:'中',blocks:[]}; document.getElementById('evening').innerHTML=`<div class="page-title"><div><h2>🌙 晚上完成 / 反思</h2><div class="sub">逐條主線、逐項任務標記完成；未剔選就會清楚顯示為進行中。</div></div></div><div class="card"><div class="field"><label>日期</label><input type="date" id="eveningDate" value="${rec.date||today()}" onchange="loadEvening()"></div><div id="eveningBody"></div></div>`; loadEvening();}
+function eveningTaskBlock(i,type,b){if(!b[type+'Task'])return ''; const st=b[type+'Done']?'done':'progress'; return `<div class="task-box"><div class="task-head"><h4>${taskLabel(type)}</h4><span class="task-status-pill ${st}">${statusText(st)}</span></div><div>${escapeHtml(b[type+'Task'])}</div><label class="checkline"><input type="checkbox" id="done_${i}_${type}" ${b[type+'Done']?'checked':''}> 完成這項任務</label></div>`}
+function loadEvening(){const date=document.getElementById('eveningDate').value||today(); const rec=getRecords()[date]||{date,blocks:[]}; const blocks=(rec.blocks||[]).filter(blockHasTask); if(!blocks.length){document.getElementById('eveningBody').innerHTML=`<div class="empty">這日未有任務記錄。可以先到早上規劃新增。</div><button class="btn" onclick="nav('morning')">去早上規劃</button>`; return;} document.getElementById('eveningBody').innerHTML=`${blocks.map((b,i)=>`<div class="block-card"><div class="block-card-header"><h4>${directions[b.focus]?.name||b.focus}</h4><span class="pill ${blockOverall(b)==='done'?'green':'orange'}">${statusText(blockOverall(b))}</span></div>${['rel','con','pro'].map(type=>eveningTaskBlock(i,type,b)).join('')}</div>`).join('')}<div class="grid"><div class="field span-4"><label>今日感恩 🫶🏻</label><textarea id="gratitude">${escapeHtml(rec.gratitude||'')}</textarea></div><div class="field span-4"><label>今日亮點 ✨</label><textarea id="highlight">${escapeHtml(rec.highlight||'')}</textarea></div><div class="field span-4"><label>今日學習 📚</label><textarea id="lesson">${escapeHtml(rec.lesson||'')}</textarea></div></div><button class="btn" onclick="saveEvening()">保存晚上狀態</button>`;}
+function saveEvening(){const date=document.getElementById('eveningDate').value||today(); const records=getRecords(); const old=records[date]||{date,blocks:[]}; const blocks=(old.blocks||[]).map(normalizeBlock).filter(blockHasTask); blocks.forEach((b,i)=>{['rel','con','pro'].forEach(type=>{const el=document.getElementById('done_'+i+'_'+type); if(el)b[type+'Done']=el.checked;})}); records[date]={...old,date,blocks,gratitude:document.getElementById('gratitude')?.value||'',highlight:document.getElementById('highlight')?.value||'',lesson:document.getElementById('lesson')?.value||'',updatedAt:new Date().toISOString()}; setRecords(records); renderAll(); alert('已保存晚上狀態 '+date)}
+function detailBlockHTML(b){return `<div class="block-card"><div class="block-card-header"><h4>${escapeHtml(directions[b.focus]?.name||b.focus)}</h4><span class="pill ${blockOverall(b)==='done'?'green':'orange'}">${statusText(blockOverall(b))}</span></div><div class="multi-detail">${['rel','con','pro'].map(type=>b[type+'Task']?`<div class="detail-line"><div class="detail-line-head"><span>${taskLabel(type)}</span><span class="task-status-pill ${taskStatus(b,type)}">${statusText(taskStatus(b,type))}</span></div><div>${escapeHtml(b[type+'Task'])}</div></div>`:'').join('')}</div></div>`}
+function detailHTML(rec){const c=recordTaskCounts(rec); const blocks=(rec.blocks||[]).filter(blockHasTask); return `<div class="notice"><b>${escapeHtml(rec.date)}</b><br>能量：${escapeHtml(rec.energy||'未選')}｜完成 ${c.done}｜進行中 ${c.progress}</div>${blocks.map(detailBlockHTML).join('')||'<div class="empty">這日未有任務記錄。</div>'}<div class="grid"><div class="card span-4"><h3>今日感恩 🫶🏻</h3><p>${escapeHtml(rec.gratitude||'未填')}</p></div><div class="card span-4"><h3>今日亮點 ✨</h3><p>${escapeHtml(rec.highlight||'未填')}</p></div><div class="card span-4"><h3>今日學習 📚</h3><p>${escapeHtml(rec.lesson||'未填')}</p></div></div>`}
+function openDate(date){const rec=getRecords()[date]||{date,energy:'中',blocks:[]}; document.getElementById('modalTitle').textContent='日期詳情｜'+date; document.getElementById('modalContent').innerHTML=detailHTML(rec)+`<button class="btn" onclick="closeModal(); nav('morning'); setTimeout(()=>{document.getElementById('dateInput').value='${date}'; loadDateToMorning();},80)">編輯 / 新增這日任務</button><button class="btn secondary" onclick="closeModal(); nav('evening'); setTimeout(()=>{document.getElementById('eveningDate').value='${date}'; loadEvening();},80)">晚上完成</button>${hasMeaningfulRecord(rec)?`<button class="btn red" onclick="deleteRecord('${date}')">刪除此日記錄</button>`:''}`; document.getElementById('modal').classList.add('show');}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function deleteRecord(date){if(!confirm('確定刪除此日記錄？'))return; const records=getRecords(); delete records[date]; setRecords(records); closeModal(); renderAll();}
+function renderStatus(){document.getElementById('status').innerHTML=`<div class="page-title"><div><h2>✅ 任務狀態頁</h2><div class="sub">同一日有多條主線時，會逐條主線分開顯示；每個任務各自標示完成 / 進行中。</div></div></div><div class="tabs" id="statusTabs"></div><div id="statusTable"></div>`; const tabs=[['all','全部'],['done','全部完成'],['progress','進行中'],...Object.entries(directions).map(([k,d])=>[k,d.short])]; document.getElementById('statusTabs').innerHTML=tabs.map((t,i)=>`<button class="tab ${i===0?'active':''}" onclick="drawStatus('${t[0]}',this)">${t[1]}</button>`).join(''); drawStatus('all');}
+function renderStatusTaskCell(b,type){if(!b[type+'Task'])return '<span class="small">—</span>'; const st=taskStatus(b,type); return `<div style="min-width:180px"><span class="task-status-pill ${st}">${statusText(st)}</span><div class="small" style="margin-top:6px;color:var(--ink)">${escapeHtml(b[type+'Task'])}</div></div>`;}
+function getStatusRows(filter){let rows=[]; Object.values(getRecords()).filter(hasMeaningfulRecord).forEach(rec=>{(rec.blocks||[]).filter(blockHasTask).forEach((block,idx)=>{const b=normalizeBlock(block); const overall=blockOverall(b); if(filter==='done'&&overall!=='done')return; if(filter==='progress'&&overall!=='progress')return; if(directions[filter]&&b.focus!==filter)return; rows.push({date:rec.date,energy:rec.energy||'未選',block:b,blockIndex:idx,overall});});}); return rows.sort((a,b)=>b.date.localeCompare(a.date)||String(a.block.focus).localeCompare(String(b.block.focus)));}
+function drawStatus(filter,btn){if(btn){document.querySelectorAll('#statusTabs .tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active');} const rows=getStatusRows(filter); document.getElementById('statusTable').innerHTML= rows.length?`<table class="table"><thead><tr><th>日期</th><th>能量</th><th>主線</th><th>關係任務</th><th>內容任務</th><th>專業任務</th><th>總結</th><th>操作</th></tr></thead><tbody>${rows.map(row=>{const b=row.block; const done=blockDoneCount(b), progress=blockProgressCount(b); return `<tr class="record-row" onclick="openDate('${row.date}')"><td>${row.date}</td><td>${escapeHtml(row.energy)}</td><td><b>${escapeHtml(directions[b.focus]?.name||b.focus)}</b><br><span class="pill ${row.overall==='done'?'green':'orange'}">${statusText(row.overall)}</span></td><td>${renderStatusTaskCell(b,'rel')}</td><td>${renderStatusTaskCell(b,'con')}</td><td>${renderStatusTaskCell(b,'pro')}</td><td><span class="count-badge done">完成 ${done}</span> <span class="count-badge progress">進行中 ${progress}</span></td><td><button class="btn secondary" style="padding:7px 10px" onclick="event.stopPropagation();openDate('${row.date}')">查看</button><button class="btn red" style="padding:7px 10px" onclick="event.stopPropagation();deleteRecord('${row.date}')">刪除此日</button></td></tr>`}).join('')}</tbody></table>`:'<div class="empty">未有記錄。</div>';}
+function renderDirections(){const records=Object.values(getRecords()).filter(hasMeaningfulRecord); document.getElementById('directions').innerHTML=`<div class="page-title"><div><h2>🧭 主線進度</h2><div class="sub">按主線睇完成 / 進行中任務數量。一日有多條主線時，會分開計算。</div></div></div>${Object.entries(directions).map(([k,d])=>{let days=new Set(), done=0, progress=0, blocks=0; records.forEach(r=>(r.blocks||[]).filter(blockHasTask).forEach(b=>{if(b.focus===k){days.add(r.date); blocks++; done+=blockDoneCount(b); progress+=blockProgressCount(b);}})); return `<div class="direction-card"><h3>${d.name}</h3><p>${d.purpose}</p><span class="pill blue">日子 ${days.size}</span><span class="pill soft">主線組 ${blocks}</span><span class="pill green">完成 ${done}</span><span class="pill orange">進行中 ${progress}</span><button class="btn secondary" onclick="nav('status');setTimeout(()=>drawStatus('${k}'),50)">查看這條主線</button></div>`}).join('')}`;}
+function renderLibrary(){const tasks=getTasks(); document.getElementById('library').innerHTML=`<div class="page-title"><div><h2>📚 任務例子庫</h2><div class="sub">七個主線完整任務庫。每條主線每類任務已有 20 個基礎例子，你新增的任務也會出現在這裡。</div></div><button class="btn" onclick="nav('addtask')">新增任務例子</button></div>${Object.entries(directions).map(([k,d])=>`<div class="card"><h3>${d.name}</h3><p class="small">${d.purpose}</p><div class="cols3">${['rel','con','pro'].map(type=>`<div><h4>${taskLabel(type)}（${tasks[k][type].length}）</h4><ol class="task-list">${tasks[k][type].map((t,i)=>`<li>${escapeHtml(t)} ${i>=baseTasks[k][type].length?`<button class="btn secondary" style="padding:4px 8px" onclick="deleteCustomTask('${k}','${type}',${i-baseTasks[k][type].length})">刪除</button>`:''}</li>`).join('')}</ol></div>`).join('')}</div></div>`).join('')}`;}
+function renderAddTask(){document.getElementById('addtask').innerHTML=`<div class="page-title"><div><h2>＋ 新增任務例子</h2><div class="sub">可為任何主線新增關係 / 內容 / 專業任務，會加入今日選項與隨機池。</div></div></div><div class="card"><div class="form-row"><div class="field"><label>主線</label><select id="newFocus">${Object.entries(directions).map(([k,d])=>`<option value="${k}">${d.name}</option>`).join('')}</select></div><div class="field"><label>任務類型</label><select id="newType"><option value="rel">關係任務</option><option value="con">內容任務</option><option value="pro">專業任務</option></select></div></div><div class="field"><label>任務內容</label><textarea id="newTaskText" placeholder="例如：問 1 個朋友最近有冇需要整理保障"></textarea></div><button class="btn" onclick="addTask()">新增</button></div>`}
+function addTask(){const f=document.getElementById('newFocus').value, type=document.getElementById('newType').value, text=document.getElementById('newTaskText').value.trim(); if(!text){alert('請輸入任務內容');return} const custom=getCustomTasks(); custom[f]=custom[f]||{rel:[],con:[],pro:[]}; custom[f][type]=custom[f][type]||[]; custom[f][type].push(text); setCustomTasks(custom); document.getElementById('newTaskText').value=''; alert('已新增');}
+function deleteCustomTask(f,type,idx){if(!confirm('刪除此自訂任務例子？'))return; const custom=getCustomTasks(); if(custom[f]&&custom[f][type]){custom[f][type].splice(idx,1); setCustomTasks(custom); renderLibrary();}}
+function renderBackup(){document.getElementById('backup').innerHTML=`<div class="page-title"><div><h2>💾 資料備份 / 同步</h2><div class="sub">資料會自動同步到 Supabase 雲端；下面仍可手動匯出 / 匯入作雙重備份。</div></div></div><div class="notice"><b>雲端記憶：</b>已接駁 Supabase。登入後新增、修改、刪除會自動同步；仍建議定期匯出 JSON 作安全備份。</div><div class="grid"><div class="card span-6"><h3>匯出資料</h3><p class="small">複製以下 JSON，儲存在備忘錄、Google Drive、Notion 或傳給自己。</p><button class="btn" onclick="exportData()">生成匯出資料</button><textarea class="import-area" id="exportBox" readonly></textarea></div><div class="card span-6"><h3>匯入資料</h3><p class="small">匯入後會同步到雲端，適合搬資料或還原備份。</p><textarea class="import-area" id="importBox" placeholder="貼上匯出的 JSON"></textarea><button class="btn" onclick="importData()">匯入資料</button></div></div>`}
+function exportData(){document.getElementById('exportBox').value=JSON.stringify({records:getRecords(),customTasks:getCustomTasks(),exportedAt:new Date().toISOString(),version:8},null,2)}
+function importData(){try{const data=JSON.parse(document.getElementById('importBox').value); if(data.records){const out={}; Object.keys(data.records).forEach(key=>{const rec=normalizeRecord(data.records[key],key); if(rec)out[rec.date]=rec;}); setRecords(out);} if(data.customTasks)setCustomTasks(data.customTasks); alert('已匯入'); renderAll();}catch(e){alert('匯入失敗，請確認 JSON 格式正確')}}
+function renderAll(){const active=document.querySelector('.page.active')?.id||'dashboard'; renderPage(active)}
+initCloudApp();
+</script>
+</body>
+</html>
